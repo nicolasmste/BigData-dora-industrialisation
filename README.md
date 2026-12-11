@@ -100,8 +100,6 @@ Sur le cluster du cours, le driver doit tourner dans YARN (`SPARK_DEPLOY_MODE=cl
 
 | Membre | Partie |
 |---|---|
-| Tinwendé Kenanja
- | HDFS et Hive |
+| Tinwendé Kenanja | HDFS et Hive |
 | Nicolas MARIE-SAINTE | Spark |
-| Valentin NADAL
- | HBase, qualité et livrables |
+| Valentin NADAL | HBase, qualité et livrables |
