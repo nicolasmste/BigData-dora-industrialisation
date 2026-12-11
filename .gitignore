@@ -1,0 +1,6 @@
+datalake/
+processed/
+audit/
+__pycache__/
+*.pyc
+*.zip
