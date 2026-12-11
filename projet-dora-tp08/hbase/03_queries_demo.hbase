@@ -1,0 +1,25 @@
+# TP 08 DORA - Démonstration des requêtes rapides HBase
+# Remplacer __HBASE_NS__, __SAMPLE_INCIDENT__, __SAMPLE_REQUEST__, __SAMPLE_RUN__
+
+# 1. Dernier statut connu d'une application (GET direct)
+get '__HBASE_NS__:app_latest_status', 'payment-api'
+
+# 2. Recherche d'un incident par identifiant + historique des transitions (VERSIONS => 5)
+get '__HBASE_NS__:incidents', '__SAMPLE_INCIDENT__'
+get '__HBASE_NS__:incidents', '__SAMPLE_INCIDENT__', { COLUMN => 'state:status', VERSIONS => 5 }
+
+# 3. Consultation des dépassements SLA récents d'une application sur une fenêtre courte (Range Scan borné)
+scan '__HBASE_NS__:recent_sla_breaches', { STARTROW => 'payment-api#20260222#', STOPROW => 'payment-api#20260229#', LIMIT => 5 }
+
+# 4. Recherche directe d'une requête critique par request_id
+get '__HBASE_NS__:request_lookup', '__SAMPLE_REQUEST__'
+
+# 5. Consultation de l'index d'audit d'une exécution Spark
+get '__HBASE_NS__:audit_index', '__SAMPLE_RUN__'
+
+# 6. Comptage des tables pour vérifier la non-duplication massive
+count '__HBASE_NS__:app_latest_status'
+count '__HBASE_NS__:incidents'
+count '__HBASE_NS__:recent_sla_breaches', INTERVAL => 1000
+count '__HBASE_NS__:request_lookup', INTERVAL => 1000
+count '__HBASE_NS__:audit_index'

@@ -1,0 +1,40 @@
+# TP 08 DORA - Modèle HBase (Namespace + 5 tables d'accès rapide)
+# Remplacer __HBASE_NS__ avant exécution (ex: dora_hadoop)
+
+create_namespace '__HBASE_NS__'
+
+# 1. Dernier statut connu de chaque application (GET par app_id)
+create '__HBASE_NS__:app_latest_status',
+  { NAME => 'meta', VERSIONS => 1 },
+  { NAME => 'status', VERSIONS => 10 },
+  { NAME => 'links', VERSIONS => 1 }
+
+# 2. Suivi des incidents DORA avec cycle de vie versionné (GET par incident_id, SCAN par date)
+# RowKey: INC-YYYYMMDD-app_id
+create '__HBASE_NS__:incidents',
+  { NAME => 'identity', VERSIONS => 1 },
+  { NAME => 'state', VERSIONS => 5 },
+  { NAME => 'metrics', VERSIONS => 1 },
+  { NAME => 'links', VERSIONS => 1 },
+  { NAME => 'audit', VERSIONS => 5 }
+
+# 3. Événements critiques (ERROR + SLA breach) des 7 derniers jours (SCAN borné par app + date)
+# RowKey: app_id#YYYYMMDD#reverse_ts#request_id
+create '__HBASE_NS__:recent_sla_breaches',
+  { NAME => 'event', VERSIONS => 1 },
+  { NAME => 'tech', VERSIONS => 1 },
+  { NAME => 'audit', VERSIONS => 3 },
+  SPLITS => ['billing-worker#', 'fraud-detector#', 'mobile-backend#', 'risk-engine#']
+
+# 4. Index de recherche directe par request_id (GET par request_id)
+create '__HBASE_NS__:request_lookup',
+  { NAME => 'ref', VERSIONS => 1 },
+  SPLITS => ['req-20260224-', 'req-20260226-']
+
+# 5. Index d'audit des exécutions Spark (GET par run_id)
+create '__HBASE_NS__:audit_index',
+  { NAME => 'run', VERSIONS => 1 },
+  { NAME => 'counts', VERSIONS => 1 },
+  { NAME => 'paths', VERSIONS => 1 }
+
+list_namespace_tables '__HBASE_NS__'
